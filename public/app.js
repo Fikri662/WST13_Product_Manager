@@ -23,28 +23,54 @@ async function loadProducts() {
       const raw = prompt(`Harga baru untuk ${product.name}:`, String(product.price));
       if (raw === null) return;
       const next = Number(raw);
-      if (!Number.isInteger(next) || next < 0) { error.textContent = 'Harga tidak valid'; return; }
-      await fetch(`/api/products/${product.id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({price:next}) });
+      if (!Number.isInteger(next) || next < 0) {
+        error.textContent = 'Harga tidak valid';
+        return;
+      }
+      await fetch(`/api/products/${product.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ price: next })
+      });
       await loadProducts();
     };
-    action.append(button); tr.append(nameCell,priceCell,action);rows.append(tr);
+    action.append(button);
+    tr.append(nameCell, priceCell, action);
+    rows.append(tr);
   }
 }
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   error.textContent = '';
   success.textContent = '';
   const name = document.querySelector("#name").value.trim();
   const price = Number(document.querySelector("#price").value);
-  // BUG LATIHAN: nama kosong belum ditolak di sisi browser.
-  // Cari dan perbaiki masalah ini, lalu buktikan dengan Playwright.
-  if (!Number.isInteger(price) || price < 0) {
-    error.textContent = 'Harga tidak valid'; return;
+
+  if (!name) {
+    error.textContent = 'Nama produk wajib diisi';
+    return;
   }
-  const response = await fetch('/api/products', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,price}) });
-  if (!response.ok) { error.textContent = 'Gagal menyimpan produk'; return; }
+
+  if (!Number.isInteger(price) || price < 0) {
+    error.textContent = 'Harga tidak valid';
+    return;
+  }
+
+  const response = await fetch('/api/products', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, price })
+  });
+  if (!response.ok) {
+    error.textContent = 'Gagal menyimpan produk';
+    return;
+  }
   success.textContent = 'Produk berhasil disimpan';
   form.reset();
   await loadProducts();
 });
-loadProducts().catch(() => { error.textContent = 'Aplikasi tidak dapat mengambil data'; });
+
+loadProducts().catch(() => {
+  error.textContent = 'Aplikasi tidak dapat mengambil data';
+});
